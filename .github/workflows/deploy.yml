@@ -36,6 +36,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run --frozen pytest -q
       - run: pnpm install --frozen-lockfile
+      - run: node --test tests/drafts.test.mjs
       - run: pnpm docs:build
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'

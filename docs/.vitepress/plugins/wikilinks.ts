@@ -45,7 +45,9 @@ function toHref(relPath: string): string {
   return '/' + withoutExt.split(path.sep).join('/')
 }
 
-export function wikilinks(index: Map<string, string>) {
+export function wikilinks(index: Map<string, string>, drafts: Set<string>) {
+  const draftNames = new Set([...drafts].map(file => path.posix.basename(file, MD_EXT)))
+
   return (md: any) => {
     md.inline.ruler.before('link', 'wikilink', (state: any, silent: boolean) => {
       const src: string = state.src
@@ -73,6 +75,12 @@ export function wikilinks(index: Map<string, string>) {
       }
 
       const rel = index.get(target)
+      const name = target.split('#', 1)[0].replace(/\.md$/, '')
+      if (!rel && !index.has(name) && (draftNames.has(name) || drafts.has(name + '.md'))) {
+        if (!silent) state.push('text', '', 0).content = alias || name
+        state.pos = end + 2
+        return true
+      }
       if (!rel) {
         throw new Error(`[wikilinks] Unresolved wikilink [[${target}]] in ${file}`)
       }

@@ -7,6 +7,7 @@ import mathjax3 from 'markdown-it-mathjax3'
 import { themeConfig } from './theme/themeConfig'
 import { docsConfig } from './docs'
 import { head } from './head'
+import { draftLinks, isDraft } from './plugins/drafts'
 import { buildWikilinkIndex, wikilinks } from './plugins/wikilinks'
 
 const srcDir = fileURLToPath(new URL('../', import.meta.url))
@@ -155,7 +156,8 @@ export default defineConfig({
     config: (md) => {
       md.use(mathjax3);
       md.use(injectFilenameH1);
-      md.use(wikilinks(wikilinkIndex));
+      md.use(wikilinks(wikilinkIndex, drafts));
+      md.use(draftLinks(drafts));
       // Estimate reading time from prose only. Ignore code fences and link URLs.
       md.core.ruler.after('inline', 'reading_time', state => {
         if (!state.env.relativePath?.includes('/')) return
@@ -173,7 +175,7 @@ export default defineConfig({
     },
   },
   transformPageData: (pageData) => {
-    if (pageData.frontmatter.NoteStatus === 'draft') {
+    if (isDraft(pageData.frontmatter)) {
       throw new Error('Draft unexpectedly included: ' + pageData.relativePath)
     }
     if (pageData.title?.trim()) {

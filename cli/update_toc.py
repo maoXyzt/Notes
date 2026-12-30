@@ -23,7 +23,7 @@ import frontmatter
 from pydantic_settings import BaseSettings
 from rich import print
 
-from .utils.constants import INDEX_FILENAMES
+from .utils.constants import INDEX_FILENAMES, is_draft
 from .utils.structure import CJSONEncoder, GroupInfo, PageInfo
 from .utils.tools import custom_quote
 
@@ -326,7 +326,7 @@ def build_recent_notes(root: Path) -> list[RecentNote]:
             continue
 
         post = frontmatter.load(filepath.as_posix())
-        if post.get('NoteStatus') == 'draft':
+        if is_draft(post.metadata):
             continue
 
         modified_raw = post.get('modified')

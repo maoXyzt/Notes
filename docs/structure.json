@@ -46,10 +46,6 @@
             "link": "/编程开发-Programming/Python/python字符串编码.md"
           },
           {
-            "text": "uv 管理项目 workspace",
-            "link": "/编程开发-Programming/Python/uv管理项目workspace.md"
-          },
-          {
             "text": "uv 使用教程",
             "link": "/编程开发-Programming/Python/uv使用教程.md"
           },
@@ -119,10 +115,6 @@
               {
                 "text": "pandas 数据聚合：Grouper 与 agg",
                 "link": "/编程开发-Programming/Python/pandas/pandas数据聚合：Grouper与agg.md"
-              },
-              {
-                "text": "pandas 数据透视：pivot_table 与 melt，unstack 与 stack",
-                "link": "/编程开发-Programming/Python/pandas/pandas数据透视.md"
               }
             ],
             "collapsed": true
@@ -620,16 +612,6 @@
           {
             "text": "global gitignore",
             "link": "/编程开发-Programming/Git/global gitignore.md"
-          },
-          {
-            "text": "Gitlab",
-            "items": [
-              {
-                "text": "Gitlab CI 配置",
-                "link": "/编程开发-Programming/Git/Gitlab/gitlab ci 配置.md"
-              }
-            ],
-            "collapsed": true
           }
         ],
         "collapsed": false
@@ -797,10 +779,6 @@
                 "link": "/领域知识-DomainKnowledge/个人服务搭建/PVE All-in-One 实践/"
               },
               {
-                "text": "OpenClash 安装和配置",
-                "link": "/领域知识-DomainKnowledge/个人服务搭建/PVE All-in-One 实践/OpenClash 安装和配置.md"
-              },
-              {
                 "text": "PVE 安装 alpine LXC & Debian LXC",
                 "link": "/领域知识-DomainKnowledge/个人服务搭建/PVE All-in-One 实践/PVE 安装 alpine LXC & Debian LXC.md"
               },
@@ -837,10 +815,6 @@
                 "link": "/领域知识-DomainKnowledge/个人服务搭建/PVE All-in-One 实践/PVE部署 Tailscale.md"
               },
               {
-                "text": "PVE 部署 Homarr",
-                "link": "/领域知识-DomainKnowledge/个人服务搭建/PVE All-in-One 实践/PVE部署Homarr.md"
-              },
-              {
                 "text": "PVE 使用 iSCSI 存储",
                 "link": "/领域知识-DomainKnowledge/个人服务搭建/PVE All-in-One 实践/PVE使用iSCSI存储.md"
               },
@@ -873,14 +847,6 @@
               {
                 "text": "Home Assistant 系统备份到 NAS",
                 "link": "/领域知识-DomainKnowledge/个人服务搭建/HomeAssistant/homeassistant系统备份到NAS.md"
-              },
-              {
-                "text": "使用 Node-RED 配置智能设备的自动化规则",
-                "link": "/领域知识-DomainKnowledge/个人服务搭建/HomeAssistant/使用Node-Red配置规则.md"
-              },
-              {
-                "text": "小爱同学控制 HomeAssistant",
-                "link": "/领域知识-DomainKnowledge/个人服务搭建/HomeAssistant/小爱同学控制HomeAssistant.md"
               }
             ],
             "collapsed": true
@@ -1019,21 +985,7 @@
         "collapsed": false
       },
       {
-        "text": "2.5 LLM",
-        "items": [
-          {
-            "text": "Prompting Vision Language Models",
-            "link": "/领域知识-DomainKnowledge/LLM/Prompting Vision Language Models.md"
-          },
-          {
-            "text": "Prompting Vision Language Models",
-            "link": "/领域知识-DomainKnowledge/LLM/Prompting VLM.md"
-          }
-        ],
-        "collapsed": false
-      },
-      {
-        "text": "2.6 Design Pattern",
+        "text": "2.5 Design Pattern",
         "items": [
           {
             "text": "状态模式",
@@ -1043,17 +995,7 @@
         "collapsed": false
       },
       {
-        "text": "2.7 Linear Algebra",
-        "items": [
-          {
-            "text": "Linear Algebra",
-            "link": "/领域知识-DomainKnowledge/Linear Algebra/Linear Algebra.md"
-          }
-        ],
-        "collapsed": false
-      },
-      {
-        "text": "2.8 数据结构",
+        "text": "2.6 数据结构",
         "items": [
           {
             "text": "树",
@@ -1297,10 +1239,6 @@
         "link": "/软件工具应用-Applications/alacritty配置.md"
       },
       {
-        "text": "PyAssimp 安装",
-        "link": "/软件工具应用-Applications/pyassimp安装.md"
-      },
-      {
         "text": "virtualbox 硬盘扩容",
         "link": "/软件工具应用-Applications/virtualbox硬盘扩容.md"
       },
@@ -1530,10 +1468,6 @@
           {
             "text": "k近邻法",
             "link": "/算法-Algorithm/统计学习方法/k近邻.md"
-          },
-          {
-            "text": "感知机",
-            "link": "/算法-Algorithm/统计学习方法/感知机.md"
           }
         ],
         "collapsed": false
@@ -1559,10 +1493,6 @@
       {
         "text": "MacOS 配置定时任务",
         "link": "/MacOS/MacOS 配置定时任务.md"
-      },
-      {
-        "text": "问题排查记录: 工作用的 MacBook 开启 VPN 后，命令行访问一些境外网站失败",
-        "link": "/MacOS/问题排查记录-开启VPN后,命令行访问境外网站失败.md"
       }
     ],
     "collapsed": false

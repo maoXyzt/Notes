@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from enum import Enum
 
 
@@ -9,6 +10,16 @@ class NoteStatus(str, Enum):
     Updating = 'updating'  # 更新中
     Archived = 'archived'  # 已归档
     Deprecated = 'deprecated'  # 已弃用
+
+
+def is_draft(metadata: Mapping[str, object]) -> bool:
+    """Only drafts are hidden. Accept historical casing in both key and value."""
+    return any(
+        str(key).casefold() == 'notestatus'
+        and isinstance(value, str)
+        and value.strip().casefold() == NoteStatus.Draft
+        for key, value in metadata.items()
+    )
 
 
 # Filenames (without extension) treated as directory index pages.

@@ -5,6 +5,8 @@ from pathlib import Path
 
 import frontmatter
 
+from .utils.constants import is_draft
+
 
 def draft_paths(root: Path) -> list[str]:
     drafts = []
@@ -12,7 +14,7 @@ def draft_paths(root: Path) -> list[str]:
         rel = file.relative_to(root)
         if any(part.startswith('.') for part in rel.parts):
             continue
-        if frontmatter.load(file).get('NoteStatus') == 'draft':
+        if is_draft(frontmatter.load(file).metadata):
             if rel.parts[0] == 'public':
                 raise ValueError(f'Files in public are copied verbatim: {rel}')
             drafts.append(rel.as_posix())

@@ -1,5 +1,6 @@
 import type { DefaultTheme as DefaultThemeType } from 'vitepress'
 
+import { isDraft } from '../plugins/drafts'
 import constants from '../constants'
 import structure from '../../structure.json'
 
@@ -29,6 +30,7 @@ export const themeConfig: DefaultThemeType.Config = {
     options: {
       _render(src, env, md) {
         const html = md.render(src, env)
+        if (isDraft(env.frontmatter)) return ''
         if (env.frontmatter?.title)
           return md.render(`# ${env.frontmatter.title}`) + html
         return html

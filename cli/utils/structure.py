@@ -11,7 +11,7 @@ from pydantic import BaseModel as _BaseModel
 from pydantic import Field
 from pypinyin import Style, lazy_pinyin
 
-from .constants import INDEX_FILENAMES, INDEX_STEMS
+from .constants import INDEX_FILENAMES, INDEX_STEMS, is_draft
 from .tools import extract_h1_titles
 
 
@@ -49,7 +49,7 @@ class PageInfo(BaseItem):
             return
 
         post = frontmatter.load(filepath.as_posix())
-        if post.get('NoteStatus') == 'draft':
+        if is_draft(post.metadata):
             return
 
         text = filepath.stem
