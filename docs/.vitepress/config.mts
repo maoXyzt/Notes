@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
@@ -9,7 +10,12 @@ import { head } from './head'
 import { buildWikilinkIndex, wikilinks } from './plugins/wikilinks'
 
 const srcDir = fileURLToPath(new URL('../', import.meta.url))
-const wikilinkIndex = buildWikilinkIndex(srcDir)
+// Read the same YAML as the TOC generator, even on direct VitePress builds.
+const drafts = new Set<string>(JSON.parse(execFileSync(
+  'uv', ['run', '--frozen', 'python', '-m', 'cli.drafts'],
+  { cwd: path.dirname(srcDir), encoding: 'utf8' },
+)))
+const wikilinkIndex = buildWikilinkIndex(srcDir, drafts)
 
 const mdExtension = '.md'
 const H1_INJECT_EXCLUDES = new Set(['index', 'atlas', 'toc'])
@@ -139,6 +145,7 @@ const customElements = [
 export default defineConfig({
   /* Docs Config */
   ...docsConfig,
+  srcExclude: [...drafts].map(file => file.replace(/[!*?{}()[\]\\]/g, '\\$&')),
   /* Head Config */
   head,
   /* Theme Config */
@@ -152,6 +159,9 @@ export default defineConfig({
     },
   },
   transformPageData: (pageData) => {
+    if (pageData.frontmatter.NoteStatus === 'draft') {
+      throw new Error('Draft unexpectedly included: ' + pageData.relativePath)
+    }
     if (pageData.title?.trim()) {
       return
     }

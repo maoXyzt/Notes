@@ -41,8 +41,8 @@
 ## 环境准备
 
 ```bash
-uv sync --all-extras
-pre-commit install
+uv sync --locked
+uv run --frozen pre-commit install
 ```
 
 ## 开发
@@ -50,12 +50,12 @@ pre-commit install
 vitepress 配置：`docs/.vitepress/config.mts`
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ### 1) 构建
 
-手动构建站点（用于检查断链等）：
+使用 `.node-version` 指定的 Node.js 和 `package.json` 指定的 pnpm。开发服务与生产构建都会先更新目录和侧边栏。生产构建还会检查生成的 HTML 中的站内链接、章节锚点和静态资源引用。
 
 ```bash
 pnpm docs:build

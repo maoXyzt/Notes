@@ -6,7 +6,7 @@ const SKIP_DIRS = new Set(['.vitepress', 'node_modules'])
 const EXCLUDED_SLUGS = new Set(['index'])
 
 // NOTE: 索引在模块加载时构建一次。新增 / 重命名 md 文件需要重启 vitepress dev server。
-export function buildWikilinkIndex(srcDir: string): Map<string, string> {
+export function buildWikilinkIndex(srcDir: string, drafts: Set<string>): Map<string, string> {
   const bySlug = new Map<string, string>()
 
   const walk = (dir: string) => {
@@ -25,6 +25,7 @@ export function buildWikilinkIndex(srcDir: string): Map<string, string> {
       if (EXCLUDED_SLUGS.has(slug)) continue
 
       const rel = path.relative(srcDir, path.join(dir, entry.name))
+      if (drafts.has(rel.split(path.sep).join('/'))) continue
       const existing = bySlug.get(slug)
       if (existing && existing !== rel) {
         throw new Error(
