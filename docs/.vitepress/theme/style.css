@@ -116,7 +116,7 @@
 .notebook a:active { color: var(--vp-c-brand-2); }
 .series { scroll-margin-top: 88px; }
 .series > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 20px; }
-.series a { border-top: 2px solid var(--vp-c-brand-1); padding: 16px 0; }
+.series > div > a { border-top: 2px solid var(--vp-c-brand-1); padding: 16px 0; }
 .series strong { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; }
 .series span { color: var(--vp-c-brand-1); }
 .series p { font-size: 14px; color: var(--vp-c-text-2); margin-top: 8px; }
@@ -157,8 +157,77 @@
   .updates small { grid-row: 2; margin: 0; max-width: none; }
   .updates time { grid-column: 2; grid-row: 2; }
   .series > div { display: block; margin-top: 12px; }
-  .series a { display: block; border-top: 1px solid var(--vp-c-divider); }
+  .series > div > a { display: block; border-top: 1px solid var(--vp-c-divider); }
   .VPDoc .vp-doc h1 { font-size: 26px; }
   .VPDoc .vp-doc h2 { font-size: 21px; }
   .VPDoc .vp-doc h3 { font-size: 18px; }
+}
+
+/* Topic directory and article navigation */
+.collection { max-width: 960px; }
+.collection header { padding: 56px 0 28px; }
+.collection h1 { font-size: 40px; line-height: 1.3; font-weight: 650; }
+.collection header p { margin: 12px 0 20px; color: var(--vp-c-text-2); }
+.collection header nav, .topic-children { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.collection nav a, .topic-children a, .topic-nav .begin { color: var(--vp-c-brand-1); }
+.collection nav small { font: 13px var(--vp-font-family-mono); color: var(--vp-c-text-2); }
+.collection section {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr);
+  padding: 20px 0 32px;
+  border-top: 1px solid var(--vp-c-divider);
+  scroll-margin-top: 80px;
+}
+.collection h2 { margin-top: 12px; }
+.topic-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.topic-name { grid-area: 1/1; justify-self: start; padding: 16px 8px 16px 0; font-weight: 550; }
+.topic-name span { color: var(--vp-c-brand-1); margin-left: 4px; }
+.topic-row details { display: contents; }
+.topic-row details::details-content { grid-column: 1/-1; }
+.topic-row summary {
+  grid-area: 1/2;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.topic-row summary::-webkit-details-marker { display: none; }
+.topic-row summary::after {
+  content: '';
+  width: 7px; height: 7px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  margin: 0 4px 4px;
+  transform: rotate(45deg);
+}
+.topic-row details[open] summary::after { transform: rotate(225deg); margin-top: 8px; }
+.topic-children, .reading-list, .neighbors { grid-column: 1/-1; font-size: 14px; margin-bottom: 16px; }
+.topic-children { color: var(--vp-c-text-2); }
+.reading-list { list-style: decimal; padding: 8px 16px 8px 44px; background: var(--vp-c-bg-soft); border-radius: 8px; }
+.reading-list li::marker { color: var(--vp-c-text-2); font: 12px var(--vp-font-family-mono); }
+.reading-list a, .reading-list span { display: block; padding: 8px 0; }
+.reading-list [aria-current] { font-weight: 650; color: var(--vp-c-brand-1); }
+.topic-nav { margin: 40px 0 24px; border-top: 1px solid var(--vp-c-divider); padding-top: 20px; }
+.topic-nav h2 { font-size: 19px; font-weight: 600; }
+.neighbors { display: flex; gap: 20px; }
+.neighbors a { max-width: 48%; }
+.neighbors small { display: block; color: var(--vp-c-text-2); font-size: 13px; }
+.neighbors .forward { margin-left: auto; text-align: right; }
+.collection a:hover, .topic-nav a:hover, .topic-row summary:hover { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .collection section { display: block; padding: 12px 0 24px; }
+  .collection header { padding: 32px 0 20px; }
+  .collection header nav { font-size: 14px; }
+  .collection h1 { font-size: 32px; }
+  .topic-row summary { font-size: 13px; gap: 4px; }
+  .reading-list a, .reading-list span { padding: 10px 0; }
 }

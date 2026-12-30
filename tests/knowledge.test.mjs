@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { createMarkdownRenderer, disposeMdItInstance } from 'vitepress'
+import { buildTopics } from '../docs/.vitepress/plugins/topics.ts'
 import { createKnowledge } from '../docs/.vitepress/plugins/knowledge.ts'
 
 async function site(t, files, drafts = []) {
@@ -21,7 +22,7 @@ async function site(t, files, drafts = []) {
   function render(file, src = files[file]) {
     return md.render(src, { relativePath: file, path: join(dir, file), cleanUrls: true })
   }
-  return { render, snapshot: graph.snapshot }
+  return { dir, render, snapshot: graph.snapshot, topics: () => buildTopics(graph.scanTopics(md)) }
 }
 
 test('both syntaxes share an ordered edge, preserving context, labels and heading ids', async t => {
@@ -123,4 +124,56 @@ test('public names win over draft basenames without reviving explicit draft link
   const graph = snapshot(['公开/指南.md', '来源.md'])
   assert.deepEqual(graph['公开/指南.md'].backlinks, ['来源.md'])
   assert.deepEqual(Object.keys(graph['来源.md'].outgoing), ['公开/指南.md'])
+})
+
+test('topics are derived before first render; order, aliases and multiple memberships survive', async t => {
+  const files = {
+    'index.md': '[[共享 笔记]]', 'toc.md': '[[共享 笔记]]', 'topics.md': '[[共享 笔记]]',
+    '资料/A/index.md': '# 路线 A\n\n[先读](../../第一篇.md) [[共享 笔记|同一篇]] [重复](/共享%20笔记.md#段落) [[终点]]',
+    '资料/B.md': '---\ntype: atlas\ntitle: 路线 B\n---\n[[共享 笔记]] [[第一篇]]',
+    '共享 笔记.md': '## 段落', '第一篇.md': '', '终点.md': '',
+    '资料/A/无引用.md': '[[共享 笔记]]',
+  }
+  const { topics, render, snapshot } = await site(t, files)
+  const { catalog, navigation } = topics()
+  assert.deepEqual(snapshot(), {})
+  assert.equal(catalog.count, 2)
+  assert.equal(catalog.noteCount, 3)
+  assert.equal(navigation.has('资料/A/无引用.md'), false)
+  const [a, b] = navigation.get('共享 笔记.md').memberships
+  assert.deepEqual([a.title, a.position, b.title, b.position], ['路线 A', 2, '路线 B', 1])
+  assert.deepEqual(a.notes.map(n => n.title), ['先读', '同一篇', '终点'])
+  assert.equal(a.notes[1].href, '/' + encodeURIComponent('共享 笔记'))
+  assert.equal(b.href, '/' + encodeURIComponent('资料') + '/B')
+  for (const file of Object.keys(files)) render(file)
+  assert.equal(snapshot(Object.keys(files))['topics.md'], undefined)
+  assert.deepEqual(topics().catalog, catalog)
+})
+
+test('subtopics stay distinct, cycles terminate and empty or draft topics disappear', async t => {
+  const { topics } = await site(t, {
+    'parent/index.md': '# Parent\n\n[Child](/child/)\n\n[[草稿]]',
+    'child/index.md': '# Child\n\n[[正文]] [parent](/parent/) [[隐藏/index]]',
+    'empty/index.md': '[[草稿]] [external](https://example.org)',
+    'cycle1/index.md': '[[cycle2/index]]', 'cycle2/index.md': '[[cycle1/index]]',
+    '隐藏/index.md': '[[正文]]', '正文.md': '公开', '草稿.md': '隐藏',
+  }, ['草稿.md', '隐藏/index.md'])
+  const { catalog, navigation } = topics()
+  assert.equal(catalog.count, 2)
+  assert.equal(catalog.noteCount, 1)
+  assert.deepEqual(navigation.get('parent/index.md').overview.children, [{ title: 'Child', href: '/child/' }])
+  assert.deepEqual(navigation.get('child/index.md').parents, [{ title: 'Parent', href: '/parent/' }])
+  assert.deepEqual(navigation.get('正文.md').memberships.map(t => t.title), ['Child'])
+  assert.equal(navigation.has('草稿.md'), false)
+  assert.doesNotMatch(JSON.stringify(catalog), /隐藏|草稿|cycle|empty/)
+})
+
+test('a fresh scan drops removed memberships without reading cached output', async t => {
+  const { dir, topics } = await site(t, { '资料/index.md': '[[旧]]', '旧.md': '', '新.md': '' })
+  assert.equal(topics().navigation.get('旧.md').memberships.length, 1)
+  // Reuse the same renderer and change only the hand-maintained index.
+  writeFileSync(join(dir, '资料/index.md'), '[[新]]')
+  const { navigation } = topics()
+  assert.equal(navigation.has('旧.md'), false)
+  assert.equal(navigation.get('新.md').memberships.length, 1)
 })

@@ -5,7 +5,7 @@ import { isDraft } from './drafts.ts'
 import { wikilinks } from './wikilinks.ts'
 
 const posix = path.posix
-const excluded = new Set(['index.md', 'toc.md'])
+const excluded = new Set(['index.md', 'toc.md', 'topics.md'])
 type Token = ReturnType<MarkdownRenderer['parse']>[number]
 type Reference = {
   syntax: 'markdown' | 'wiki'
@@ -26,7 +26,7 @@ function decode(value: string) {
   try { return decodeURIComponent(value) } catch { return value }
 }
 
-function route(file: string) {
+export function route(file: string) {
   if (file === 'index.md') return '/'
   return '/' + file.replace(/\/index\.md$/, '/').replace(/\.md$/, '')
 }
@@ -91,11 +91,37 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
     return headings.get(file)?.get(fragment) ?? fragment
   }
 
+  function isTopic(source: string, metadata: Record<string, unknown>) {
+    return source.endsWith('/index.md') || metadata?.type === 'atlas'
+  }
+
+  // Build the navigation before rendering any page. The normal graph is collected
+  // separately during rendering, so an old cache or page order cannot affect it.
+  function scanTopics(md: MarkdownRenderer) {
+    const topics = new Map<string, { title: string, links: Map<string, Reference[]> }>()
+    for (const file of [...files].sort()) {
+      if (excluded.has(file) || drafts.has(file)) continue
+      const full = path.join(srcDir, file)
+      md.render(fs.readFileSync(full, 'utf8'), {
+        path: full, relativePath: file, topicScan: topics,
+      })
+    }
+    return topics
+  }
+
   function install(md: MarkdownRenderer) {
     md.use(wikilinks)
+    // VitePress has already parsed the YAML. Skip tokenizing ordinary articles.
+    md.core.ruler.before('block', 'topic_candidates', state => {
+      const { topicScan, relativePath, frontmatter } = state.env
+      if (topicScan && !isTopic(relativePath, frontmatter)) state.src = ''
+    })
     md.core.ruler.push('knowledge', state => {
       const source = state.env.relativePath
       if (!source || drafts.has(source) || isDraft(state.env.frontmatter)) return
+
+      const topic = isTopic(source, state.env.frontmatter)
+      if (state.env.topicScan && !topic) return
 
       // Use the actual VitePress ids (including explicit ids and numbered headings).
       const ids = new Map<string, string>()
@@ -148,8 +174,11 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
           return true
         })
       }
-      if (!excluded.has(source) && files.has(source)) {
-        const topic = source.endsWith('/index.md') || state.env.frontmatter?.type === 'atlas'
+      if (state.env.topicScan) {
+        const title = state.env.frontmatter?.title || ids.keys().next().value
+        state.env.topicScan.set(source, { title, links: outgoing })
+        state.tokens = []
+      } else if (!excluded.has(source) && files.has(source)) {
         // Rendering again for search or HMR replaces the old links rather than appending.
         pages.set(source, { kind: topic ? 'topic' : 'note', outgoing })
       }
@@ -186,5 +215,5 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
     }))
   }
 
-  return { install, snapshot }
+  return { install, snapshot, scanTopics }
 }

@@ -66,3 +66,13 @@ def test_rendered_links(tmp_path: Path):
         '/index.html -> /toc#missing',
         '/index.html -> missing.png',
     ]
+
+
+def test_topics_landing_page_is_not_a_note(tmp_path: Path):
+    for file in ['topics.md', 'index.md', 'toc.md']:
+        (tmp_path / file).write_text(
+            '---\nmodified: "2026-12-30T12:00:00+0800"\n---\n# Navigation',
+            encoding='utf8',
+        )
+    assert not build_from_root(tmp_path).items
+    assert not build_recent_notes(tmp_path)

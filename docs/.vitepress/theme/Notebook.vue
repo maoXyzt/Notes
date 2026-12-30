@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import { data } from './notebook.data'
 import Workbench from './Workbench.vue'
 
+const { frontmatter } = useData()
 const series = [
   { title: 'PVE All-in-One 实践', detail: '从裸机安装到虚拟化与家庭网络', path: '领域知识-DomainKnowledge/个人服务搭建/PVE All-in-One 实践' },
   { title: 'Docker', detail: '容器部署、镜像管理与日常维护', path: '编程开发-Programming/容器化/Docker' },
   { title: 'Home Assistant', detail: '智能家居服务搭建与设备接入', path: '领域知识-DomainKnowledge/个人服务搭建/HomeAssistant' },
-]
+].filter(item => frontmatter.value.topicPaths.includes('/' + encodeURI(item.path) + '/'))
 const icons: Record<string, string> = {
   programming: 'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
   domainknowledge: 'M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
@@ -65,8 +66,11 @@ function openSearch() {
       </section>
     </div>
 
-    <section id="series" class="series">
-      <h2>精选专题</h2>
+    <section v-if="series.length" id="series" class="series">
+      <header class="section-title">
+        <h2>精选专题</h2>
+        <a :href="withBase('/topics')">全部专题 <span>→</span></a>
+      </header>
       <div>
         <a v-for="item in series" :key="item.path" :href="withBase('/' + encodeURI(item.path) + '/')">
           <strong>{{ item.title }} <span>↗</span></strong>

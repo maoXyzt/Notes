@@ -12,7 +12,7 @@ export const themeConfig: DefaultThemeType.Config = {
   nav: [
     { text: '首页', link: '/' },
     { text: '目录', link: '/toc' },
-    { text: '专题', link: '/#series' },
+    { text: '专题', link: '/topics' },
     { text: '关于我', link: 'https://yangzhitao.top' },
   ],
   sidebar: structure.map(group => 'items' in group ? ({

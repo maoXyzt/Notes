@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     # `index.md` files (which are intentionally kept so that
     # `PageInfo.build_page` can convert them into directory links). To
     # exclude at any depth, use `*/index.md` or similar.
-    excludes: tuple[str, ...] = ('./index.md', './toc.md')
+    excludes: tuple[str, ...] = ('./index.md', './toc.md', './topics.md')
     structure_json_output: Path = DOCS_ROOT / 'structure.json'
     toc_md_output: Path = DOCS_ROOT / 'toc.md'
     # TOC title

@@ -9,6 +9,7 @@ import { themeConfig } from './theme/themeConfig'
 import { docsConfig } from './docs'
 import { head } from './head'
 import { isDraft } from './plugins/drafts'
+import { buildTopics } from './plugins/topics'
 import { createKnowledge } from './plugins/knowledge'
 
 const srcDir = fileURLToPath(new URL('../', import.meta.url))
@@ -18,6 +19,7 @@ const drafts = new Set<string>(JSON.parse(execFileSync(
   { cwd: path.dirname(srcDir), encoding: 'utf8' },
 )))
 const knowledge = createKnowledge(srcDir, drafts)
+let topics: ReturnType<typeof buildTopics>
 
 const mdExtension = '.md'
 const H1_INJECT_EXCLUDES = new Set(['index', 'atlas', 'toc'])
@@ -33,7 +35,7 @@ function injectFilenameH1(md: any) {
     if (!relPath) return
 
     const filename = path.basename(relPath, path.extname(relPath))
-    if (H1_INJECT_EXCLUDES.has(filename)) return
+    if (relPath === 'topics.md' || H1_INJECT_EXCLUDES.has(filename)) return
 
     const src: string = state.src
     let injectAt = 0
@@ -158,6 +160,7 @@ export default defineConfig({
       md.use(mathjax3);
       md.use(injectFilenameH1);
       md.use(knowledge.install)
+      topics = buildTopics(knowledge.scanTopics(md))
       // Estimate reading time from prose only. Ignore code fences and link URLs.
       md.core.ruler.after('inline', 'reading_time', state => {
         if (!state.env.relativePath?.includes('/')) return
@@ -181,6 +184,17 @@ export default defineConfig({
   transformPageData: (pageData) => {
     if (isDraft(pageData.frontmatter)) {
       throw new Error('Draft unexpectedly included: ' + pageData.relativePath)
+    }
+    const file = pageData.relativePath
+    if (file === 'topics.md') pageData.frontmatter.catalog = topics.catalog
+    const navigation = topics.navigation.get(file)
+    if (navigation) {
+      pageData.frontmatter.topicNav = navigation
+      pageData.frontmatter.prev ??= false
+      pageData.frontmatter.next ??= false
+    }
+    if (file === 'index.md') {
+      pageData.frontmatter.topicPaths = topics.catalog.groups.flatMap(group => group.topics.map(t => t.href))
     }
     if (pageData.title?.trim()) {
       return

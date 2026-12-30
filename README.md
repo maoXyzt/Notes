@@ -35,12 +35,18 @@
 - Markdown 链接按当前文件解析相对路径，也支持站点根路径、URL 编码、章节和目录页，例如 `[概览](./NAS/)`。
 - 双链可以写成 `[[笔记名]]`、`[[笔记名#章节标题|显示名]]`。同名时用相对 `docs/` 的路径 `[[目录/笔记名]]`，或显式使用 `[[./笔记名]]`、`[[../目录/笔记名]]`。章节也可使用页面实际的锚点 ID。新增、删除或重命名文件后重启开发服务。
 - `pnpm docs:build` 在 `docs/.vitepress/cache/knowledge.json` 生成关联索引。该文件不提交，也不随站点发布。键为相对 `docs/` 的 Markdown 文件路径。子目录的 `index.md` 和 `type: atlas` 记为 `topic`，其余笔记记为 `note`。
-- `outgoing` 按目标归组，保留每次引用的语法、显示文字、章节 ID 和最多 180 个字符的上下文。`backlinks` 列出引用来源，同一来源只出现一次。首页、自动目录、草稿不入索引，外链、附件、代码示例和自引用不计算关联。
+- `outgoing` 按目标归组，保留每次引用的语法、显示文字、章节 ID 和最多 180 个字符的上下文。`backlinks` 列出引用来源，同一来源只出现一次。首页、自动目录、专题总览和草稿不入索引，外链、附件、代码示例和自引用不计算关联。
 - 运行 `node --test tests/*.test.mjs` 检查链接解析和索引。生产构建还会校验索引与实际页面清单是否一致。
+
+### 专题导航
+
+- 在子目录的 `index.md` 或标有 `type: atlas` 的笔记中，用 Markdown 链接或双链按阅读顺序列出笔记。重复链接只取首次出现的位置和显示名。
+- 同一篇笔记可以出现在多个专题中。文章底部按专题分别显示进度、阅读列表和前后篇。链接到另一个专题会建立上下级导航，子专题的文章不会自动归入父专题。
+- `/topics` 按目录分组，统计去重后的公开笔记。草稿和没有可读笔记的专题不会列出。调整专题后重新运行 `pnpm docs:dev` 或 `pnpm docs:build` 刷新导航。
 
 ### cli 工具说明
 
-- `cli/update_toc.py`：扫描 `docs/` 目录并生成/更新 `docs/structure.json` 与 `docs/toc.md`（忽略 `index.md`、`toc.md` 与草稿文档）。
+- `cli/update_toc.py`：扫描 `docs/` 目录并生成/更新 `docs/structure.json` 与 `docs/toc.md`（忽略根目录的 `index.md`、`toc.md`、`topics.md` 与草稿文档）。
 - `cli/utils/structure.py`：定义目录结构模型（分组/页面）与构建逻辑，负责解析 markdown、提取标题、排序并组织层级结构。
 - `cli/utils/tools.py`：通用工具函数（如链接转义、提取 markdown 一级标题）。
 - `cli/utils/constants.py`：CLI 相关常量定义（如笔记状态枚举）。

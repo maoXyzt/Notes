@@ -5,6 +5,7 @@ import { inBrowser, useData, useRoute } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import giscusTalk from 'vitepress-plugin-comment-with-giscus';
 
+import TopicNavigation from './TopicNavigation.vue'
 import NotePath from './NotePath.vue'
 import './style.css'
 
@@ -13,6 +14,7 @@ export default {
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
       'doc-before': () => h(NotePath),
+      'doc-footer-before': () => h(TopicNavigation),
     })
   },
   enhanceApp({ app, router, siteData }: EnhanceAppContext) {
