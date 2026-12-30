@@ -1,5 +1,5 @@
 ---
-NoteStatus: Draft
+NoteStatus: published
 ---
 
 # uv 使用教程
@@ -50,13 +50,17 @@ cargo install --git https://github.com/astral-sh/uv uv
 
 ### 1.2 - 更新 uv
 
+通过官方独立安装脚本安装的 uv 可以自行更新。通过包管理器安装时，使用对应的包管理器更新，例如 `brew upgrade uv`。
+
 ```bash
 uv self update
 ```
 
 ### 1.3 - 卸载 uv
 
-#### 1.3.1 - 清除下载的数据
+#### 1.3.1 - 清除下载的数据（可选）
+
+以下命令适用于 Linux 和 macOS。后两条会删除 uv 管理的 Python 解释器和工具，依赖这些解释器的虚拟环境也可能失效。先运行 `uv python dir` 和 `uv tool dir` 核对路径，确认不再需要这些内容后再删除。
 
 ```bash
 uv cache clean
@@ -89,7 +93,7 @@ scoop uninstall uv
 (3) 使用 cargo 源码编译安装的情况下:
 
 ```bash
-rm ~/.cargo/bin/uv"
+cargo uninstall uv
 ```
 
 ## 2 - 基本使用
@@ -100,48 +104,60 @@ rm ~/.cargo/bin/uv"
 uv init [OPTIONS] [PATH]
 ```
 
-会创建 `pyproject.toml` 文件，并创建一个默认的 `src` 目录, `main.py` 文件, `.python-version` 文件, `README.md` 文件等。
-如果目标的任何一级上级目录存在 `pyproject.toml` 文件, 则会将新建的项目添加为 workspace 中的一个 member (除非指定了 `--no-workspace` 选项)。
+本文以 uv 0.12.9 为例。`uv init` 默认创建可打包的应用，源码位于 `src/` 下，命令行入口定义在 `pyproject.toml` 的 `[project.scripts]` 中。省略 `PATH` 时在当前目录初始化。
 
-PATH 参数:
+如果在已有 uv 工作区内创建项目，uv 会尝试将其加入工作区。如需独立项目，使用 `--no-workspace`。
 
-- 新项目的位置: 默认为当前目录
+| 选项 | 用途 |
+| --- | --- |
+| `--python 3.12` | 指定 Python 版本 |
+| `--app` | 创建应用项目 |
+| `--no-package` | 创建不打包的应用，入口为根目录下的 `main.py` |
+| `--package` | 创建可打包的项目，源码位于 `src/` 下 |
+| `--lib` | 创建供其他项目引用的库，默认支持打包 |
+| `--script` | 创建带有 [PEP 723](https://peps.python.org/pep-0723/) 内联元数据的脚本 |
+| `--bare` | 只创建 `pyproject.toml` |
+| `--build-backend` | 指定构建后端，可选值见 `uv init --help` |
 
-OPTIONS 部分有用的选项:
-
-- `--python`: 指定 Python 版本。例如: `--python=3.12`
-- `--app`/`--application`: 未指定 `--lib` 时默认启用。创建一个 application 项目
-- `--lib`/`--library`: 创建一个 library 项目 (此类项目专用于作为 package 被其他项目引用)
-- `--package`: 如果 `--lib` 或者 `--build-backend` 已被指定, 则自动包含此选项。当与 `--app` 一起使用时，会创建一个 packaged application 项目。
-- `--script`: 创建一个 script。它是一个单独的脚本文件，符合 [PEP 723](https://peps.python.org/pep-0723/) 标准。它的依赖会被安装到当前 python 的依赖中。
-- `--bare`: 只创建 `pyproject.toml` 文件
-- `--build-backend`: 指定 build backend。常用值: `--build-backend=hatchling`
-- `-v`: 显示详细信息
-
-Examples:
+#### 2.1.1 - 创建应用
 
 ```bash
-# 创建一个 library 项目
-uv init --lib mylib --build-backend=hatchling
-# 创建一个 script
-uv init --script myscript.py
-# 创建一个项目
-uv init myproject --build-backend=hatchling --python=3.12
+# 默认创建带命令行入口的可打包应用
+uv init example-pkg
+
+# 如果只需要在项目根目录运行 main.py
+uv init --no-package example-app
 ```
 
-### 2.1.1 - 创建 application 项目
-
-推荐使用 `--package` 选项，使得代码可被构建为 package 的 application 项目。
+#### 2.1.2 - 创建库
 
 ```bash
-uv init --package [PATH]
+uv init --lib example-lib
 ```
 
-#### 2.1.2 - 创建 library 项目
+### 2.2 - 添加依赖、同步环境和运行项目
+
+以上面的 `example-pkg` 为例：
 
 ```bash
-uv init --lib [PATH]
+cd example-pkg
+uv add rich
+uv run python -c "from rich import print; print('[green]OK[/green]')"
+uv run example-pkg
 ```
+
+`uv add rich` 会将依赖写入 `pyproject.toml`，更新 `uv.lock` 并同步项目环境。看到绿色的 `OK` 就说明项目环境能导入 Rich。
+
+在另一台机器上克隆包含 `pyproject.toml` 和 `uv.lock` 的项目后，进入项目根目录执行：
+
+```bash
+uv sync --locked
+uv run example-pkg
+```
+
+`uv sync --locked` 要求锁文件与项目声明一致，若需要修改锁文件则报错。日常使用时，`uv run` 默认会在执行前检查并同步项目环境，无需每次手动执行 `uv sync`。
+
+参考：[Working on projects](https://docs.astral.sh/uv/guides/projects/)。
 
 ## 3 - 脚本管理 (PEP 723)
 
@@ -156,7 +172,7 @@ uv init --script example.py --python 3.12
 
 ### 3.2 - 脚本依赖
 
-添加 inline 脚本依赖
+将依赖写入脚本的内联元数据。运行时，uv 会为脚本准备独立环境，无需将这些依赖添加到当前项目。
 
 ```bash
 uv add --script example.py 'requests<3' 'rich'
@@ -170,14 +186,14 @@ uv add --script example.py 'requests<3' 'rich'
 uv run example.py
 ```
 
-指定依赖:
+临时添加依赖（不修改脚本元数据）：
 
 ```bash
 uv run --with rich example.py
 uv run --with 'rich>12,<13' example.py
 ```
 
-## 4 - Example
+## 4 - 项目配置示例
 
 可从 airflow 项目的 `pyproject.toml` 文件学习大型项目的 uv 配置:
 
@@ -187,13 +203,11 @@ uv run --with 'rich>12,<13' example.py
 
 ### 5.1 - 项目类型: application vs library
 
-#### 5.1.1 - Applications
+#### 5.1.1 - 不打包的应用（--no-package）
 
 [applications](https://docs.astral.sh/uv/concepts/projects/init/#applications) 适用于 web 服务、脚本、CLI 等项目
 
-可以被执行。
-
-这是 `uv init` 默认创建的项目类型。
+下面展示 `uv init --no-package example-app` 创建的应用。
 
 初始项目结构：
 
@@ -209,13 +223,13 @@ example-app/
 
 可以用 `uv run main.py` 运行项目。
 
-#### 5.1.2 - Packaged applications
+#### 5.1.2 - 可打包的应用（默认）
 
 可被构建为 python package 的 application。
 
 [Packaged applications](https://docs.astral.sh/uv/concepts/projects/init/#packaged-applications)
 
-用 `uv init --package` 创建。
+运行 `uv init example-pkg` 即可创建，也可以显式指定 `--package`。
 
 初始项目结构:
 
@@ -234,7 +248,7 @@ example-pkg/
 在 `pyproject.toml` 中：
 
 - 包含 `[build-system]` 部分，因此项目会被安装到当前环境中(`uv sync` 时)。
-- 包含 `[project-scripts]` 部分，定义了项目运行的入口，可用 `uv run <script-name>` 执行。
+- 包含 `[project.scripts]` 部分，定义了项目运行的入口，在本例的项目目录中可用 `uv run example-pkg` 执行。
 
 #### 5.1.3 - Libraries
 
@@ -244,7 +258,7 @@ example-pkg/
 
 初始项目结构：
 
-> A `py.typed` marker is included to indicate to consumers that types can be read from the library
+`py.typed` 标记告诉类型检查工具，这个库提供了内联类型信息。
 
 ```bash
 example-lib/

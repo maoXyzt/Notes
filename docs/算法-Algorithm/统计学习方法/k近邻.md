@@ -1,5 +1,5 @@
 ---
-NoteStatus: Draft
+NoteStatus: published
 ---
 
 # k近邻法
