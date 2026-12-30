@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createMarkdownRenderer } from 'vitepress'
-import { draftLinks, isDraft } from '../docs/.vitepress/plugins/drafts.ts'
-import { wikilinks } from '../docs/.vitepress/plugins/wikilinks.ts'
+import { isDraft } from '../docs/.vitepress/plugins/drafts.ts'
+import { createKnowledge } from '../docs/.vitepress/plugins/knowledge.ts'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 
 const drafts = new Set(['私有/未 完成.md', '私有/目录/index.md'])
-const index = new Map([['公开', '公开.md']])
-const md = await createMarkdownRenderer(process.cwd(), {
-  config(md) {
-    md.use(wikilinks(index, drafts))
-    md.use(draftLinks(drafts))
-  },
-})
+const dir = mkdtempSync(join(tmpdir(), 'draft-links-'))
+test.after(() => rmSync(dir, { recursive: true, force: true }))
+for (const file of [...drafts, '公开.md', '教程/index.md']) {
+  mkdirSync(dirname(join(dir, file)), { recursive: true })
+  writeFileSync(join(dir, file), '# Test')
+}
+const knowledge = createKnowledge(dir, drafts)
+const md = await createMarkdownRenderer(dir, { config: knowledge.install })
 
 function render(src) {
   const env = { relativePath: '教程/index.md', cleanUrls: true }

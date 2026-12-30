@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
@@ -7,8 +8,8 @@ import mathjax3 from 'markdown-it-mathjax3'
 import { themeConfig } from './theme/themeConfig'
 import { docsConfig } from './docs'
 import { head } from './head'
-import { draftLinks, isDraft } from './plugins/drafts'
-import { buildWikilinkIndex, wikilinks } from './plugins/wikilinks'
+import { isDraft } from './plugins/drafts'
+import { createKnowledge } from './plugins/knowledge'
 
 const srcDir = fileURLToPath(new URL('../', import.meta.url))
 // Read the same YAML as the TOC generator, even on direct VitePress builds.
@@ -16,7 +17,7 @@ const drafts = new Set<string>(JSON.parse(execFileSync(
   'uv', ['run', '--frozen', 'python', '-m', 'cli.drafts'],
   { cwd: path.dirname(srcDir), encoding: 'utf8' },
 )))
-const wikilinkIndex = buildWikilinkIndex(srcDir, drafts)
+const knowledge = createKnowledge(srcDir, drafts)
 
 const mdExtension = '.md'
 const H1_INJECT_EXCLUDES = new Set(['index', 'atlas', 'toc'])
@@ -156,8 +157,7 @@ export default defineConfig({
     config: (md) => {
       md.use(mathjax3);
       md.use(injectFilenameH1);
-      md.use(wikilinks(wikilinkIndex, drafts));
-      md.use(draftLinks(drafts));
+      md.use(knowledge.install)
       // Estimate reading time from prose only. Ignore code fences and link URLs.
       md.core.ruler.after('inline', 'reading_time', state => {
         if (!state.env.relativePath?.includes('/')) return
@@ -173,6 +173,10 @@ export default defineConfig({
         state.env.frontmatter.readingMinutes = Math.max(1, Math.ceil(seconds / 60))
       })
     },
+  },
+  buildEnd({ cacheDir, pages }) {
+    fs.mkdirSync(cacheDir, { recursive: true })
+    fs.writeFileSync(path.join(cacheDir, 'knowledge.json'), JSON.stringify(knowledge.snapshot(pages), null, 2))
   },
   transformPageData: (pageData) => {
     if (isDraft(pageData.frontmatter)) {
