@@ -69,8 +69,17 @@ pnpm docs:preview
 
 ### 3) 提交前
 
-更新文档目录：`docs/toc.md` 文件和 `docs/structure.json` 文件
+提交钩子根据 Git 暂存区生成 `docs/toc.md` 和 `docs/structure.json`，包括仅删除笔记的提交。未跟踪笔记和未暂存的正文不会进入目录或最近更新。若钩子修改了生成文件，检查并暂存这两个文件后重新提交。
+
+开发服务、生产构建和以下手动命令读取整个工作区，包含未跟踪笔记。
 
 ```bash
-uv run update-toc
+uv run --frozen update-toc
 ```
+
+### 4) 发布
+
+面向 `master` 的 PR 运行测试和完整构建。推送到 `master` 或从该分支手动运行工作流时，验证通过后才部署到 GitHub Pages。CI 生成的目录不回写仓库。
+
+- 仅 `NoteStatus: draft` 排除在发布页面、目录、双链索引和搜索之外。切换草稿状态后重启开发服务。不要把草稿放进 `docs/public/`，该目录会直接复制到站点。公开仓库中的源码和附件仍可被访问。
+- 首页分类使用顶层目录英文后缀的小写形式作为锚点，例如 `编程开发-Programming` 对应 `/toc#programming`。调整分类顺序不影响链接。

@@ -68,26 +68,23 @@ class RecentNote:
 
 def main() -> None:
     """Analyse the directory structure and generate `toc.md` and `structure.json`."""
-    assert DOCS_ROOT.exists()
+    generate_toc(DOCS_ROOT, settings.toc_md_output, settings.structure_json_output)
 
-    if not settings.toc_md_output.exists():
+
+def generate_toc(root: Path, toc: Path, structure: Path) -> None:
+    assert root.exists()
+
+    if not toc.exists():
         print(
             '[bold yellow]Warning:[/bold yellow] '
-            + f'{settings.toc_md_output} does not exist. Creating a new one...'
+            + f'{toc} does not exist. Creating a new one...'
         )
 
-    # print(json.dumps(build_structure(root), indent=2, cls=MyJSONEncoder))
-    root_info = build_from_root(DOCS_ROOT)
+    root_info = build_from_root(root)
     order_group_by_num_of_children(root_info)
     root_info.prefix_title_index(max_header_level=settings.max_header_level - 1)
-    with settings.structure_json_output.open('w+', encoding='utf8', newline='\n') as f:
+    with structure.open('w+', encoding='utf8', newline='\n') as f:
         json.dump(root_info.items, f, indent=2, cls=CJSONEncoder, ensure_ascii=False)
-
-    # file_paths = find_markdowns(root)
-    # side_bars_list = create_sidebar(file_paths)
-
-    # with (root / "_sidebar.md").open("w+", encoding="utf8") as f:
-    #     f.write("\n".join(side_bars_list))
 
     toc_lines = make_toc_content(
         root_info,
@@ -96,12 +93,10 @@ def main() -> None:
     )
     toc_lines = toc_lines[1:]  # remove the root title
     toc_lines = _format_toc(toc_lines)
-    print('[bold]Table of Contents:[/bold]')
-    print('\n'.join(toc_lines))
 
     lines = ['<!-- TOC -->', *toc_lines, '<!-- /TOC -->']
-    if settings.toc_md_output.exists():
-        old_lines = settings.toc_md_output.read_text(encoding='utf8').splitlines()
+    if toc.exists():
+        old_lines = toc.read_text(encoding='utf8').splitlines()
         lines = _replace_section_by_markers(
             old_lines=old_lines,
             section_lines=toc_lines,
@@ -109,14 +104,11 @@ def main() -> None:
             end_marker='<!-- /TOC -->',
         )
 
-    recent_notes = build_recent_notes(DOCS_ROOT)
+    recent_notes = build_recent_notes(root)
     recent_updates_section = make_recent_updates_content(recent_notes)
     lines = _replace_recent_updates_section(lines, recent_updates_section)
-    settings.toc_md_output.write_text('\n'.join(lines), encoding='utf8', newline='\n')
+    toc.write_text('\n'.join(lines), encoding='utf8', newline='\n')
     print('[bold green]Done![/bold green]')
-
-    for x in root_info.items:
-        print(x.model_dump())
 
 
 def build_from_root(root: Path) -> GroupInfo:
@@ -236,7 +228,6 @@ def _format_toc(lines: list[str]) -> list[str]:
             or (l1.startswith('#') and l2)
             or (l1 and l2.startswith('#'))
         ):
-            print(l1[:5], '\t', l2[:5])
             insert_blank_lines_idx.append(i + 1)
     for idx in reversed(insert_blank_lines_idx):
         lines.insert(idx, '')
