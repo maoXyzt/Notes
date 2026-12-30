@@ -13,8 +13,6 @@ Komga 可以把 NAS 上的 CBZ、CBR、PDF 和 EPUB 整理成书库，供电纸�
 
 将下面的配置保存为 `docker-compose.yaml`
 
-```
-
 ```yaml
 services:
   komga:

@@ -8,7 +8,7 @@
 - [Komga部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/Komga部署.md) · 2026-11-20 20:33
   > Komga 可以把 NAS 上的 CBZ、CBR、PDF 和 EPUB 整理成书库，供电纸书取书或手机浏览器直接阅读。
   > 将下面的配置保存为 `docker-compose.yaml`
-  > services:
+  > 容器需要能写入 `config/` 以保存数据库、账号和阅读进度，并能读取 `data/` 下的书籍。配置使用上海时区，会话超时为 30 天，OAuth2 自动创建账号已关闭。
   > ...
 - [安装 PVE 系统](./领域知识-DomainKnowledge/个人服务搭建/PVE%20All-in-One%20实践/安装%20PVE%20系统.md) · 2026-11-18 01:14
   > 参照 制作 U 盘启动盘
