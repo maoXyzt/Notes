@@ -10,7 +10,7 @@
 
 根据本章步骤，可快速完成安装和配置。
 
-[后续章节](#1-安装)会介绍详细的插件和配置说明。
+[后续章节](#_1-安装)会介绍详细的插件和配置说明。
 
 ### 1) 安装 unocss 和所有推荐的插件
 
@@ -200,7 +200,7 @@ export default defineConfig({
 
 如果要搭配 PostCSS 的插件 `postcss-pxtorem` 使用，可以使用 [rem-to-px](https://unocss.dev/presets/rem-to-px) 预设。
 
-> [PostCSS 配置 > 2.2 postcss-pxtorem & amfe-flexible](./Vue3%20PostCSS配置.md#22-postcss-pxtorem--amfe-flexible)
+> [PostCSS 配置 > 2.3 postcss-pxtorem & amfe-flexible](./Vue3%20PostCSS配置.md#_2-3-postcss-pxtorem-amfe-flexible)
 
 先把 rem 单位转换为 px 单位，再通过 PostCSS 插件 `postcss-pxtorem` 转换为 rem 单位。
 

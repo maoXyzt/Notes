@@ -12,9 +12,9 @@ openapi-generator 是一个开源工具，可以根据 OpenAPI 规范生成客�
 
 ## 0. TL;DR; 推荐用法
 
-1. 按照 [1.1](#11-非-docker-方式) 添加 `openapitools.yaml` 配置
-2. 按照 [2.1.1](#211-使用-uvx-命令) 配置 `package.json` 的 scripts 命令
-3. 按照 [3](#3-获取-openapijson-文件的辅助脚本) 配置更新 OPENAPI 规范文件的辅助脚本
+1. 按照 [1.1](#_1-1-非-docker-方式) 添加 `openapitools.yaml` 配置
+2. 按照 [2.1.1](#_2-1-1-使用-uvx-命令) 配置 `package.json` 的 scripts 命令
+3. 按照 [3](#_3-获取-openapi-json-文件的辅助脚本) 配置更新 OPENAPI 规范文件的辅助脚本
 4. 执行 `npm run client:update-spec` 拉取 `codegen/openapi.json` 文件
 5. 执行 `npm run generate:client` 生成客户端代码
 

@@ -5,6 +5,11 @@
 ## 最近更新
 
 <!-- RECENT_UPDATES -->
+- [Komga部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/Komga部署.md) · 2026-11-20 20:33
+  > Komga 可以把 NAS 上的 CBZ、CBR、PDF 和 EPUB 整理成书库，供电纸书取书或手机浏览器直接阅读。
+  > 将下面的配置保存为 `docker-compose.yaml`
+  > services:
+  > ...
 - [安装 PVE 系统](./领域知识-DomainKnowledge/个人服务搭建/PVE%20All-in-One%20实践/安装%20PVE%20系统.md) · 2026-11-18 01:14
   > 参照 制作 U 盘启动盘
   > 下载后放入 U 盘启动盘内。
@@ -50,15 +55,10 @@
   > 它和 Tailscale 解决的问题类似 (都是「在外面访问家里」)，但思路不同:
   > DDNSTO 本身不依赖 PVE，可以装在内网任意一台 Linux 机器上。本文介绍在 PVE 环境中的几种部署方式。
   > ...
-- [MacBook上手初始配置](./MacOS/MacBook上手初始配置.md) · 2026-06-08 15:20
-  > 设置 -> 辅助功能 -> 指针控制 -> 触控板选项...:
-  > 设置 -> 触控板 -> 滚动缩放
-  > 设置 -> 触控板 -> 更多手势
-  > ...
 <!-- /RECENT_UPDATES -->
 
 <!-- TOC -->
-## 1 - 编程开发-Programming
+## 1 - 编程开发-Programming {#programming}
 
 ### 1.1 Python
 
@@ -240,7 +240,7 @@
 
 * [代码整洁之道 第 2 章 有意义的命名](./编程开发-Programming/代码质量-CodeQuality/代码整洁之道-2-有意义的命名.md)
 
-## 2 - 领域知识-DomainKnowledge
+## 2 - 领域知识-DomainKnowledge {#domainknowledge}
 
 ### 2.1 个人服务搭建
 
@@ -252,6 +252,7 @@
   * [HermesAgent部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/HermesAgent部署.md)
   * [IPTV-API 电视直播源工具部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/IPTV-API电视直播源工具部署.md)
   * [Kavita 部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/kavita部署.md)
+  * [Komga部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/Komga部署.md)
   * [Nginx Proxy Manager 服务部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/Nginx%20Proxy%20Manager部署.md)
   * [RustFS 部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/RustFS部署.md)
   * [subconverter服务部署](./领域知识-DomainKnowledge/个人服务搭建/NAS/subconverter服务部署.md)
@@ -337,7 +338,7 @@
 * 树
   * [树](./领域知识-DomainKnowledge/数据结构/树/树.md)
 
-## 3 - Linux
+## 3 - Linux {#linux}
 
 * [awscli 使用指南](./Linux/awscli使用指南.md)
 * [Bash 脚本中获得脚本文件当前路径](./Linux/Bash脚本中获得脚本文件当前路径.md)
@@ -402,7 +403,7 @@
 
 * [Fish Shell 安装](./Linux/shell/Fish%20Shell%20安装.md)
 
-## 4 - 软件工具应用-Applications
+## 4 - 软件工具应用-Applications {#applications}
 
 * [Alacritty 配置](./软件工具应用-Applications/alacritty配置.md)
 * [PyAssimp 安装](./软件工具应用-Applications/pyassimp安装.md)
@@ -450,7 +451,7 @@
 
 * [zotero 修改 note templates](./软件工具应用-Applications/zotero/zotero修改note%20templates.md)
 
-## 5 - Windows
+## 5 - Windows {#windows}
 
 * [📖 概览](./Windows/)
 * [powershell 开启补全功能](./Windows/powershell%20开启补全功能.md)
@@ -466,7 +467,7 @@
 * [右键菜单添加 “通过 xxx 打开”](./Windows/右键菜单添加%E2%80%9C通过xxx打开%E2%80%9D.md)
 * [右键用 windows terminal 打开当前目录](./Windows/右键用windows%20terminal打开当前目录.md)
 
-## 6 - 算法-Algorithm
+## 6 - 算法-Algorithm {#algorithm}
 
 * [详解布隆过滤器(Bloom Filter)的原理，使用场景和注意事项](./算法-Algorithm/布隆过滤器%28Bloom%20Filter%29.md)
 
@@ -483,7 +484,7 @@
 * [k近邻法](./算法-Algorithm/统计学习方法/k近邻.md)
 * [感知机](./算法-Algorithm/统计学习方法/感知机.md)
 
-## 7 - MacOS
+## 7 - MacOS {#macos}
 
 * [📖 概览](./MacOS/)
 * [Homebrew 的安装、换源和卸载](./MacOS/Homebrew的安装%E3%80%81换源和卸载.md)

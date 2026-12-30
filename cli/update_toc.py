@@ -176,6 +176,10 @@ def make_toc_content(
                 max_header_level=max_header_level,
                 has_children=bool(getattr(item, 'items', None)),
             )
+            if level == 1 and isinstance(item, GroupInfo):
+                # Use the English directory suffix, independent of the display order.
+                slug = item.text.rsplit('-', 1)[-1].strip().lower()
+                line_content += f' {{#{slug}}}'
             lines.append(f'{indent} {line_content}')
     if isinstance(item, GroupInfo):
         for c in item.items:

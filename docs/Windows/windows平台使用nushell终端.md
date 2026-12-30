@@ -78,7 +78,7 @@ alias gst = git status
 
 使用 [starship](https://starship.rs/) 作为 nushell 的主题，与 Linux 平台保持一致。
 
-> [Linux/zsh常用插件.md｜3.2：主题starship](../Linux/zsh常用插件.md#32-主题starship)
+> [Linux/zsh常用插件.md｜3.2：主题starship](../Linux/zsh常用插件.md#_3-2-主题-starship)
 
 ```bash
 choco install starship
