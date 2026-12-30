@@ -9,12 +9,16 @@ export const themeConfig: DefaultThemeType.Config = {
   logo: `${constants.base_url}icon.png`,
   siteTitle: "YANG's Notes",
   nav: [
-    { text: '🏠 主页', link: '/' },
-    { text: '📚 目录', link: '/toc' },
-    // { text: '📝 最新', link: '/toc#最新更新' },
-    // { text: '🔍 搜索', link: '/toc#搜索' }
+    { text: '首页', link: '/' },
+    { text: '目录', link: '/toc' },
+    { text: '专题', link: '/#series' },
+    { text: '关于我', link: 'https://yangzhitao.top' },
   ],
-  sidebar: structure,
+  sidebar: structure.map(group => 'items' in group ? ({
+    ...group,
+    collapsed: true,
+    items: group.items.map(item => 'items' in item ? { ...item, collapsed: true } : item),
+  }) : group),
   socialLinks: [
     { icon: 'github', link: constants.github },
     // { icon: 'twitter', link: 'https://twitter.com/your_twitter' },
@@ -31,11 +35,11 @@ export const themeConfig: DefaultThemeType.Config = {
       },
       translations: {
         button: {
-          buttonText: '🔍 搜索',
+          buttonText: '搜索',
           buttonAriaLabel: '搜索文档',
         },
         modal: {
-          noResultsText: '😔 无法找到相关结果',
+          noResultsText: '无法找到相关结果',
           resetButtonTitle: '清除查询结果',
           footer: {
             selectText: '选择',
@@ -48,22 +52,21 @@ export const themeConfig: DefaultThemeType.Config = {
   },
   editLink: {
     pattern: `${constants.github}/blob/master/docs/:path`,
-    text: '✏️ 在 GitHub 上编辑此页'
+    text: '在 GitHub 上编辑此页'
   },
   lastUpdated: {
-    text: '📅 最后更新',
+    text: '最后更新',
     formatOptions: {
-      dateStyle: 'short',
-      timeStyle: 'medium'
+      dateStyle: 'medium'
     }
   },
   docFooter: {
-    prev: '⬅️ 上一页',
-    next: '➡️ 下一页'
+    prev: '上一篇',
+    next: '下一篇'
   },
   outline: {
     level: [2, 3],
-    label: '📋 页面大纲'
+    label: '页面大纲'
   },
   footer: {
     message: 'Released under the MIT License.',

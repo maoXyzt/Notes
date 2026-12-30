@@ -156,6 +156,20 @@ export default defineConfig({
       md.use(mathjax3);
       md.use(injectFilenameH1);
       md.use(wikilinks(wikilinkIndex));
+      // Estimate reading time from prose only. Ignore code fences and link URLs.
+      md.core.ruler.after('inline', 'reading_time', state => {
+        if (!state.env.relativePath?.includes('/')) return
+        let seconds = 0
+        for (const token of state.tokens) {
+          for (const child of token.children ?? []) {
+            if (child.type !== 'text') continue
+            seconds += (child.content.match(/\p{Script=Han}/gu)?.length ?? 0) / 5
+            seconds += (child.content.match(/[a-z0-9]+/gi)?.length ?? 0) / 3
+          }
+        }
+        state.env.frontmatter ??= {}
+        state.env.frontmatter.readingMinutes = Math.max(1, Math.ceil(seconds / 60))
+      })
     },
   },
   transformPageData: (pageData) => {

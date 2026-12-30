@@ -1,454 +1,164 @@
-/**
- * Customize default theme styling by overriding CSS variables:
- * https://github.com/vuejs/vitepress/blob/main/src/client/theme-default/styles/vars.css
- */
-
-/**
- * Colors
- *
- * Each colors have exact same color scale system with 3 levels of solid
- * colors with different brightness, and 1 soft color.
- *
- * - `XXX-1`: The most solid color used mainly for colored text. It must
- *   satisfy the contrast ratio against when used on top of `XXX-soft`.
- *
- * - `XXX-2`: The color used mainly for hover state of the button.
- *
- * - `XXX-3`: The color for solid background, such as bg color of the button.
- *   It must satisfy the contrast ratio with pure white (#ffffff) text on
- *   top of it.
- *
- * - `XXX-soft`: The color used for subtle background such as custom container
- *   or badges. It must satisfy the contrast ratio when putting `XXX-1` colors
- *   on top of it.
- *
- *   The soft color must be semi transparent alpha channel. This is crucial
- *   because it allows adding multiple "soft" colors on top of each other
- *   to create a accent, such as when having inline code block inside
- *   custom containers.
- *
- * - `default`: The color used purely for subtle indication without any
- *   special meanings attched to it such as bg color for menu hover state.
- *
- * - `brand`: Used for primary brand colors, such as link text, button with
- *   brand theme, etc.
- *
- * - `tip`: Used to indicate useful information. The default theme uses the
- *   brand color for this by default.
- *
- * - `warning`: Used to indicate warning to the users. Used in custom
- *   container, badges, etc.
- *
- * - `danger`: Used to show error, or dangerous message to the users. Used
- *   in custom container, badges, etc.
- * -------------------------------------------------------------------------- */
-
- :root {
-  --vp-c-default-1: var(--vp-c-gray-1);
-  --vp-c-default-2: var(--vp-c-gray-2);
-  --vp-c-default-3: var(--vp-c-gray-3);
-  --vp-c-default-soft: var(--vp-c-gray-soft);
-
-  --vp-c-brand-1: var(--vp-c-indigo-1);
-  --vp-c-brand-2: var(--vp-c-indigo-2);
-  --vp-c-brand-3: var(--vp-c-indigo-3);
-  --vp-c-brand-soft: var(--vp-c-indigo-soft);
-
-  --vp-c-tip-1: var(--vp-c-brand-1);
-  --vp-c-tip-2: var(--vp-c-brand-2);
-  --vp-c-tip-3: var(--vp-c-brand-3);
-  --vp-c-tip-soft: var(--vp-c-brand-soft);
-
-  --vp-c-warning-1: var(--vp-c-yellow-1);
-  --vp-c-warning-2: var(--vp-c-yellow-2);
-  --vp-c-warning-3: var(--vp-c-yellow-3);
-  --vp-c-warning-soft: var(--vp-c-yellow-soft);
-
-  --vp-c-danger-1: var(--vp-c-red-1);
-  --vp-c-danger-2: var(--vp-c-red-2);
-  --vp-c-danger-3: var(--vp-c-red-3);
-  --vp-c-danger-soft: var(--vp-c-red-soft);
-}
-
-/**
- * Component: Button
- * -------------------------------------------------------------------------- */
-
 :root {
-  --vp-button-brand-border: transparent;
-  --vp-button-brand-text: var(--vp-c-white);
-  --vp-button-brand-bg: var(--vp-c-brand-3);
-  --vp-button-brand-hover-border: transparent;
-  --vp-button-brand-hover-text: var(--vp-c-white);
-  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
-  --vp-button-brand-active-border: transparent;
-  --vp-button-brand-active-text: var(--vp-c-white);
-  --vp-button-brand-active-bg: var(--vp-c-brand-1);
+  --vp-c-brand-1: #3655a6;
+  --vp-c-brand-2: #3d61ba;
+  --vp-c-brand-3: #466bc0;
+  --vp-c-brand-soft: #466bc015;
+  --vp-c-text-1: #202d45;
+  --vp-c-text-2: #59667c;
+  --vp-c-divider: #dde3ed;
+  --vp-c-bg-soft: #f5f7fb;
+  --vp-sidebar-bg-color: var(--vp-c-bg);
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --vp-font-family-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --vp-code-font-size: 14px;
+  --rule: color-mix(in srgb, var(--vp-c-divider) 68%, transparent);
+  --field-border: #bccae2;
 }
-
-/**
- * Component: Home
- * -------------------------------------------------------------------------- */
-
-:root {
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: -webkit-linear-gradient(
-    120deg,
-    #667eea 0%,
-    #764ba2 50%,
-    #f093fb 100%
-  );
-
-  --vp-home-hero-image-background-image:
-    radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
-    radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%),
-    linear-gradient(
-      135deg,
-      #667eea 0%,
-      #764ba2 25%,
-      #f093fb 50%,
-      #f5576c 75%,
-      #4facfe 100%
-    );
-  --vp-home-hero-image-filter: blur(40px);
-}
-
-@media (min-width: 640px) {
-  :root {
-    --vp-home-hero-image-filter: blur(56px);
-  }
-}
-
-@media (min-width: 960px) {
-  :root {
-    --vp-home-hero-image-filter: blur(68px);
-  }
-}
-
-/**
- * Component: Custom Block
- * -------------------------------------------------------------------------- */
-
-:root {
-  --vp-custom-block-tip-border: transparent;
-  --vp-custom-block-tip-text: var(--vp-c-text-1);
-  --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
-  --vp-custom-block-tip-code-bg: var(--vp-c-brand-soft);
-}
-
-/**
- * Component: Algolia
- * -------------------------------------------------------------------------- */
-
-.DocSearch {
-  --docsearch-primary-color: var(--vp-c-brand-1) !important;
-}
-
-/**
- * Custom Animations and Effects
- * -------------------------------------------------------------------------- */
-
-/* 平滑滚动 */
-html {
-  scroll-behavior: smooth;
-}
-
-/* 页面加载动画 */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-/* 主页动画效果 */
-.VPHero .name {
-  animation: fadeInUp 1s ease-out;
-}
-
-.VPHero .text {
-  animation: fadeInUp 1s ease-out 0.2s both;
-}
-
-.VPHero .tagline {
-  animation: fadeInUp 1s ease-out 0.4s both;
-}
-
-.VPHero .actions {
-  animation: fadeInUp 1s ease-out 0.6s both;
-}
-
-.VPHero .image {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Features 卡片动画 */
-.VPFeature {
-  transition: all 0.3s ease;
-  animation: fadeInUp 0.8s ease-out;
-}
-
-.VPFeature:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-}
-
-.VPFeature .icon {
-  transition: all 0.3s ease;
-}
-
-.VPFeature:hover .icon {
-  animation: pulse 1s ease-in-out;
-}
-
-/* 导航栏动画 */
-.VPNav {
-  backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
-}
-
-.VPNavBar .link {
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.VPNavBar .link:hover {
-  color: var(--vp-c-brand-1);
-}
-
-.VPNavBar .link::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--vp-c-brand-1);
-  transition: width 0.3s ease;
-}
-
-.VPNavBar .link:hover::after {
-  width: 100%;
-}
-
-/* 侧边栏动画 */
-.VPSidebar .link {
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.VPSidebar .link:hover {
-  background: var(--vp-c-brand-soft);
-  transform: translateX(5px);
-}
-
-.VPSidebar .link.active {
-  background: var(--vp-c-brand-soft);
-  border-left: 3px solid var(--vp-c-brand-1);
-}
-
-/* 按钮动画 */
-.VPButton {
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.VPButton::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s ease;
-}
-
-.VPButton:hover::before {
-  left: 100%;
-}
-
-.VPButton:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-}
-
-/* 代码块动画 */
-.vp-doc div[class*='language-'] {
-  transition: all 0.3s ease;
-}
-
-.vp-doc div[class*='language-']:hover {
-  transform: scale(1.02);
-}
-
-/* 搜索框动画 */
-.DocSearch-Button {
-  transition: all 0.3s ease;
-}
-
-.DocSearch-Button:hover {
-  transform: scale(1.05);
-}
-
-/* 自定义容器动画 */
-.custom-block {
-  transition: all 0.3s ease;
-}
-
-.custom-block:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-}
-
-/* 响应式动画优化 */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* 深色模式优化 */
 .dark {
-  --vp-home-hero-name-background: -webkit-linear-gradient(
-    120deg,
-    #8b5cf6 0%,
-    #06b6d4 50%,
-    #10b981 100%
-  );
-
-  --vp-home-hero-image-background-image:
-    radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.2) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.2) 0%, transparent 50%),
-    radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.2) 0%, transparent 50%),
-    linear-gradient(
-      135deg,
-      #1e1b4b 0%,
-      #312e81 25%,
-      #1e40af 50%,
-      #0369a1 75%,
-      #0c4a6e 100%
-    );
+  --vp-c-bg: #171b24;
+  --vp-c-bg-soft: #202633;
+  --vp-c-text-1: #e5ebf6;
+  --vp-c-text-2: #b1bdd3;
+  --vp-c-brand-1: #a1baff;
+  --vp-c-brand-2: #88a8ff;
+  --vp-c-brand-3: #4c6cc1;
+  --vp-c-brand-soft: #8eacff20;
+  --vp-c-divider: #384153;
+  --field-border: #52617c;
 }
-
-/* 滚动条美化 */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
+.notebook {
+  max-width: 1112px;
+  margin: 0 auto;
+  padding: 0 36px 80px;
 }
-
-::-webkit-scrollbar-track {
+.intro {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  gap: 64px;
+  padding: 48px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.intro h1 {
+  font: 600 clamp(48px, 5.5vw, 76px)/1.08 Georgia, "Times New Roman", serif;
+  letter-spacing: -.055em;
+}
+.intro em { font-weight: 400; color: var(--vp-c-brand-1); }
+.intro p { margin: 16px 0 28px; color: var(--vp-c-text-2); line-height: 1.8; }
+.workbench {
+  --sheet: var(--vp-c-bg);
+  --shade: var(--vp-c-bg-soft);
+  color: var(--vp-c-brand-1);
+  width: 100%;
+}
+.lookup {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 540px;
+  padding: 0 16px;
+  height: 54px;
+  gap: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--field-border);
   background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 15px;
 }
-
-::-webkit-scrollbar-thumb {
-  background: var(--vp-c-brand-3);
-  border-radius: 4px;
+.lookup:hover, .lookup:focus-visible { border-color: var(--vp-c-brand-1); }
+.lookup:active { background: var(--vp-c-brand-soft); }
+.lookup .vpi-search { font-size: 20px; color: var(--vp-c-brand-1); }
+.lookup kbd {
+  margin-left: auto;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 5px;
+  width: 26px;
+  font: 14px/24px var(--vp-font-family-mono);
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--vp-c-brand-2);
+.shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(210px, 1fr);
+  gap: 8%;
+  margin: 40px 0 48px;
 }
-
-/* 选择文本样式 */
-::selection {
-  background: var(--vp-c-brand-soft);
+.notebook h2 { font-size: 21px; font-weight: 650; line-height: 32px; }
+.section-title, .entry { display: flex; align-items: center; }
+.section-title { justify-content: space-between; margin-bottom: 12px; }
+.section-title a { font-size: 14px; color: var(--vp-c-brand-1); }
+.section-title a span { margin-left: 4px; }
+.section-title a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.entry {
+  min-height: 53px;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.entry svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.6;
   color: var(--vp-c-brand-1);
 }
+.updates svg { color: var(--vp-c-text-2); }
+.notebook strong { font-weight: 500; overflow-wrap: anywhere; }
+.entry small, .entry time { color: var(--vp-c-text-2); font-size: 13px; }
+.entry small { margin-left: auto; white-space: nowrap; }
+.entry time, .topics small { font-family: var(--vp-font-family-mono); font-variant-numeric: tabular-nums; }
+.entry time { margin-left: 8px; }
+.entry:hover strong, .entry:hover svg, .series a:hover strong { color: var(--vp-c-brand-1); }
+.notebook a:active { color: var(--vp-c-brand-2); }
+.series { scroll-margin-top: 88px; }
+.series > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 20px; }
+.series a { border-top: 2px solid var(--vp-c-brand-1); padding: 16px 0; }
+.series strong { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; }
+.series span { color: var(--vp-c-brand-1); }
+.series p { font-size: 14px; color: var(--vp-c-text-2); margin-top: 8px; }
 
-/* 焦点样式 */
-:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+/* Reading layout */
+.note-path { display: flex; flex-wrap: wrap; font-size: 13px; margin-bottom: 16px; color: var(--vp-c-text-2); }
+.note-path .duration { margin-left: auto; padding-left: 8px; font-size: inherit; }
+.note-path > * + :not(.duration)::before { content: '/'; opacity: .6; margin: 0 8px; }
+.note-path a:hover { color: var(--vp-c-brand-1); }
+.VPDoc.has-aside .content .content-container { max-width: 744px; min-width: 0; }
+.VPDoc .vp-doc { font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
+.VPDoc .vp-doc :is(p, li, blockquote > p) { line-height: 1.8; }
+.VPDoc .vp-doc :is(h1, h2, h3, h4) { line-height: 1.4; letter-spacing: 0; }
+.VPDoc .vp-doc :is(table, mjx-container[display="true"]) { max-width: 100%; overflow-x: auto; }
+.vp-doc mjx-container svg { max-width: none; }
+.VPDoc .vp-doc th { white-space: nowrap; }
+.VPDoc .vp-doc td { min-width: 6em; }
+.VPDoc .VPDocFooter .pager-link { border: none; padding: 8px 0; }
+.VPDoc .VPDocFooter .pager-link:hover .title { text-decoration: underline; }
+@media (max-width: 900px) {
+  .intro { gap: 24px; }
+  .shelves { gap: 5%; }
+  .entry small { max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
 }
-
-/* 加载状态 */
-.loading {
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-/* 工具提示 */
-.tooltip {
-  position: relative;
-  cursor: help;
-}
-
-.tooltip::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--vp-c-text-1);
-  color: var(--vp-c-bg);
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-  z-index: 1000;
-}
-
-.tooltip:hover::after {
-  opacity: 1;
+@media (max-width: 760px) {
+  .notebook { padding: 0 24px 48px; }
+  .intro { display: block; padding: 36px 0 32px; }
+  .intro p { font-size: 15px; margin: 12px 0 20px; }
+  .workbench, .lookup kbd { display: none; }
+  .lookup { max-width: none; height: 48px; }
+  .shelves { display: flex; flex-direction: column; gap: 36px; margin: 28px 0 36px; }
+  .topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .topics .section-title { grid-column: 1/-1; }
+  .entry { gap: 8px; font-size: 15px; min-height: 48px; }
+  .updates .entry { display: grid; grid-template-columns: 1fr auto; row-gap: 2px; }
+  .updates svg { display: none; }
+  .updates strong { grid-column: 1/-1; }
+  .updates small { grid-row: 2; margin: 0; max-width: none; }
+  .updates time { grid-column: 2; grid-row: 2; }
+  .series > div { display: block; margin-top: 12px; }
+  .series a { display: block; border-top: 1px solid var(--vp-c-divider); }
+  .VPDoc .vp-doc h1 { font-size: 26px; }
+  .VPDoc .vp-doc h2 { font-size: 21px; }
+  .VPDoc .vp-doc h3 { font-size: 18px; }
 }

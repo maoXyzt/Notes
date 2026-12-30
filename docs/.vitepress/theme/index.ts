@@ -5,13 +5,14 @@ import { inBrowser, useData, useRoute } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import giscusTalk from 'vitepress-plugin-comment-with-giscus';
 
+import NotePath from './NotePath.vue'
 import './style.css'
 
 export default {
   extends: DefaultTheme,
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
-      // https://vitepress.dev/guide/extending-default-theme#layout-slots
+      'doc-before': () => h(NotePath),
     })
   },
   enhanceApp({ app, router, siteData }: EnhanceAppContext) {
