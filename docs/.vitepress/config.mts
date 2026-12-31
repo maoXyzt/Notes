@@ -9,6 +9,7 @@ import { themeConfig } from './theme/themeConfig'
 import { docsConfig } from './docs'
 import { head } from './head'
 import { isDraft } from './plugins/drafts'
+import { buildRelations } from './plugins/relations'
 import { buildTopics } from './plugins/topics'
 import { createKnowledge } from './plugins/knowledge'
 
@@ -19,6 +20,7 @@ const drafts = new Set<string>(JSON.parse(execFileSync(
   { cwd: path.dirname(srcDir), encoding: 'utf8' },
 )))
 const knowledge = createKnowledge(srcDir, drafts)
+let relations: ReturnType<typeof buildRelations>
 let topics: ReturnType<typeof buildTopics>
 
 const mdExtension = '.md'
@@ -160,7 +162,9 @@ export default defineConfig({
       md.use(mathjax3);
       md.use(injectFilenameH1);
       md.use(knowledge.install)
-      topics = buildTopics(knowledge.scanTopics(md))
+      const sources = knowledge.scanSources(md)
+      topics = buildTopics(sources)
+      relations = buildRelations(sources)
       // Estimate reading time from prose only. Ignore code fences and link URLs.
       md.core.ruler.after('inline', 'reading_time', state => {
         if (!state.env.relativePath?.includes('/')) return
@@ -187,6 +191,8 @@ export default defineConfig({
     }
     const file = pageData.relativePath
     if (file === 'topics.md') pageData.frontmatter.catalog = topics.catalog
+    const links = relations.get(file)
+    if (links) pageData.frontmatter.noteRelations = links
     const navigation = topics.navigation.get(file)
     if (navigation) {
       pageData.frontmatter.topicNav = navigation

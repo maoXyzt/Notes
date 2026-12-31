@@ -1,6 +1,5 @@
-import { route, type createKnowledge } from './knowledge.ts'
+import { route, type Sources } from './knowledge.ts'
 
-type Sources = ReturnType<ReturnType<typeof createKnowledge>['scanTopics']>
 export type Link = { title: string, href: string }
 export type Topic = Link & { notes: Link[], children: Link[] }
 export type Catalog = {
@@ -18,6 +17,11 @@ function href(file: string) {
   return route(file).split('/').map(encodeURIComponent).join('/')
 }
 
+export function pageLink(file: string, title?: string): Link {
+  const fallback = file.replace(/\/index\.md$/, '').replace(/\.md$/, '').split('/').pop()!
+  return { title: title || fallback, href: href(file) }
+}
+
 function groupName(file: string) {
   const [root] = file.split('/')
   if (['Linux', 'Windows', 'MacOS'].includes(root)) return '系统运维'
@@ -25,7 +29,8 @@ function groupName(file: string) {
   return root.replace(/-[A-Za-z]+$/, '')
 }
 
-export function buildTopics(sources: Sources) {
+export function buildTopics(all: Sources) {
+  const sources = new Map([...all].filter(([, page]) => page.kind === 'topic'))
   const groups = new Map<string, Topic[]>()
   const navigation = new Map<string, Navigation>()
   const topics = new Map<string, Topic>()
@@ -48,8 +53,7 @@ export function buildTopics(sources: Sources) {
 
   for (const [file, source] of sources) {
     if (!live.has(file)) continue
-    const fallback = file.replace(/\/index\.md$/, '').replace(/\.md$/, '').split('/').pop()!
-    const topic: Topic = { title: source.title || fallback, href: href(file), notes: [], children: [] }
+    const topic: Topic = { ...pageLink(file, source.title), notes: [], children: [] }
     topics.set(file, topic)
     nav(file).overview = topic
     const group = groupName(file)

@@ -13,6 +13,7 @@ type Reference = {
   fragment: string
   context: string
 }
+export type Sources = Map<string, { title: string, kind: Page['kind'], links: Map<string, Reference[]> }>
 type Page = { kind: 'topic' | 'note', outgoing: Map<string, Reference[]> }
 
 function text(tokens: Token[]) {
@@ -97,31 +98,26 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
 
   // Build the navigation before rendering any page. The normal graph is collected
   // separately during rendering, so an old cache or page order cannot affect it.
-  function scanTopics(md: MarkdownRenderer) {
-    const topics = new Map<string, { title: string, links: Map<string, Reference[]> }>()
+  function scanSources(md: MarkdownRenderer) {
+    const sources: Sources = new Map()
+    headings.clear()
     for (const file of [...files].sort()) {
       if (excluded.has(file) || drafts.has(file)) continue
       const full = path.join(srcDir, file)
       md.render(fs.readFileSync(full, 'utf8'), {
-        path: full, relativePath: file, topicScan: topics,
+        path: full, relativePath: file, knowledgeSources: sources,
       })
     }
-    return topics
+    return sources
   }
 
   function install(md: MarkdownRenderer) {
     md.use(wikilinks)
-    // VitePress has already parsed the YAML. Skip tokenizing ordinary articles.
-    md.core.ruler.before('block', 'topic_candidates', state => {
-      const { topicScan, relativePath, frontmatter } = state.env
-      if (topicScan && !isTopic(relativePath, frontmatter)) state.src = ''
-    })
     md.core.ruler.push('knowledge', state => {
       const source = state.env.relativePath
       if (!source || drafts.has(source) || isDraft(state.env.frontmatter)) return
 
       const topic = isTopic(source, state.env.frontmatter)
-      if (state.env.topicScan && !topic) return
 
       // Use the actual VitePress ids (including explicit ids and numbered headings).
       const ids = new Map<string, string>()
@@ -142,6 +138,8 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
         if (!block.children?.some(t => t.type === 'link_open')) continue
         const children = block.children
         const context = text(children)
+        const blockRefs: Reference[] = []
+        let containsDraft = false
         let drop = false
         block.children = children.filter((token, i) => {
           if (token.type === 'link_close') return !drop
@@ -155,6 +153,7 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
           const { file } = target
           let { fragment } = target
           if (drafts.has(file)) {
+            containsDraft = true
             drop = true
             return false
           }
@@ -169,14 +168,20 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
           while (end < children.length && children[end].type !== 'link_close') end++
           const label = text(children.slice(i + 1, end))
           const refs = outgoing.get(file) ?? []
-          refs.push({ syntax: wiki ? 'wiki' : 'markdown', label, fragment, context: context.slice(0, 180) })
+          const ref: Reference = { syntax: wiki ? 'wiki' : 'markdown', label, fragment, context: context.slice(0, 180) }
+          refs.push(ref)
+          blockRefs.push(ref)
           outgoing.set(file, refs)
           return true
         })
+        // Don't repeat draft labels from mixed paragraphs in another page's footer.
+        if (containsDraft && state.env.knowledgeSources) {
+          for (const ref of blockRefs) ref.context = ''
+        }
       }
-      if (state.env.topicScan) {
+      if (state.env.knowledgeSources) {
         const title = state.env.frontmatter?.title || ids.keys().next().value
-        state.env.topicScan.set(source, { title, links: outgoing })
+        state.env.knowledgeSources.set(source, { title, kind: topic ? 'topic' : 'note', links: outgoing })
         state.tokens = []
       } else if (!excluded.has(source) && files.has(source)) {
         // Rendering again for search or HMR replaces the old links rather than appending.
@@ -215,5 +220,5 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
     }))
   }
 
-  return { install, snapshot, scanTopics }
+  return { install, snapshot, scanSources }
 }

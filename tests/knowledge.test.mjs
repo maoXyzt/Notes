@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { createMarkdownRenderer, disposeMdItInstance } from 'vitepress'
+import { buildRelations } from '../docs/.vitepress/plugins/relations.ts'
 import { buildTopics } from '../docs/.vitepress/plugins/topics.ts'
 import { createKnowledge } from '../docs/.vitepress/plugins/knowledge.ts'
 
@@ -22,7 +23,11 @@ async function site(t, files, drafts = []) {
   function render(file, src = files[file]) {
     return md.render(src, { relativePath: file, path: join(dir, file), cleanUrls: true })
   }
-  return { dir, render, snapshot: graph.snapshot, topics: () => buildTopics(graph.scanTopics(md)) }
+  return {
+    dir, render, snapshot: graph.snapshot,
+    topics: () => buildTopics(graph.scanSources(md)),
+    relations: () => buildRelations(graph.scanSources(md)),
+  }
 }
 
 test('both syntaxes share an ordered edge, preserving context, labels and heading ids', async t => {
@@ -176,4 +181,56 @@ test('a fresh scan drops removed memberships without reading cached output', asy
   const { navigation } = topics()
   assert.equal(navigation.has('旧.md'), false)
   assert.equal(navigation.get('新.md').memberships.length, 1)
+})
+
+test('backlinks group public sources, preserve useful context and take priority over mutual links', async t => {
+  const { relations, snapshot, dir } = await site(t, {
+    '笔记.md': '[[来源 A]] [[草稿]] [[笔记]]',
+    '工具/来源 A.md': '---\ntitle: 使用说明\n---\n[[笔记]]\n\n详见 [教程](../笔记.md#步骤)。',
+    '工具/index.md': '[[笔记]]',
+    '草稿.md': '秘密 [[笔记]]',
+    'toc.md': '[[笔记]]',
+    'topics.md': '[[笔记]]',
+    'index.md': '[[笔记]]',
+    '孤立.md': '`[[笔记]]`',
+  }, ['草稿.md'])
+  const data = relations()
+  assert.deepEqual(snapshot(), {})
+  assert.deepEqual(data.get('笔记.md'), {
+    backlinks: [{ title: '使用说明', href: encodeURI('/工具/来源 A'), context: '详见 教程。' }],
+    related: [],
+  })
+  assert.deepEqual([...data.keys()], ['工具/来源 A.md', '笔记.md'])
+  writeFileSync(join(dir, '工具/来源 A.md'), '移除引用')
+  assert.deepEqual(relations().get('笔记.md').backlinks, [])
+})
+
+test('related notes rank direct, shared reference, co-citation and topic evidence once, capped at five', async t => {
+  const { relations } = await site(t, {
+    'A.md': '[[B]] [again](./B.md) [[草稿]]',
+    'B.md': '', 'C.md': '[[B]]', 'D.md': '', 'E.md': '', 'F.md': '', 'G.md': '',
+    'X.md': '[[A]] [[B]] [[C]] [[D]] [[草稿]]',
+    '组/index.md': '[[A]] [[邻居]] [[E]] [[F]] [[G]] [[B]]',
+    '邻居.md': '', '草稿.md': '[[B]]',
+  }, ['草稿.md'])
+  const data = relations()
+  assert.deepEqual(data.get('A.md').related.map(n => [n.title, n.reason]), [
+    ['B', '正文引用'], ['C', '引用了同一篇笔记'], ['D', '被同一篇笔记引用'],
+    ['E', '同专题 · 组'], ['F', '同专题 · 组'],
+  ])
+  assert.equal(data.get('A.md').backlinks[0].title, 'X')
+  assert.equal(data.has('组/index.md'), false)
+  assert.doesNotMatch(JSON.stringify([...data]), /草稿/)
+  assert.deepEqual(relations(), data)
+})
+
+test('overlapping topics hide all previous and next links, retaining backlinks and nearest peers', async t => {
+  const { relations } = await site(t, {
+    'one/index.md': '[[A]] [[B]] [[C]] [[D]] [[E]]',
+    'two.md': '---\ntype: atlas\n---\n[[C]] [[A]] [[B]] [[F]] [[D]]',
+    'A.md': '[[B]]', 'B.md': '', 'C.md': '[[A]]', 'D.md': '', 'E.md': '', 'F.md': '',
+  })
+  const links = relations().get('A.md')
+  assert.deepEqual(links.backlinks.map(n => n.title), ['C'])
+  assert.deepEqual(links.related.map(n => n.title), ['F', 'D', 'E'])
 })
