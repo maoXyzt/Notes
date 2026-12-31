@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { MarkdownRenderer } from 'vitepress'
+import { readMarkdown } from './includes.ts'
 import { isDraft } from './drafts.ts'
 import { wikilinks } from './wikilinks.ts'
 
@@ -16,11 +17,24 @@ type Reference = {
 export type Sources = Map<string, { title: string, kind: Page['kind'], links: Map<string, Reference[]> }>
 type Page = { kind: 'topic' | 'note', outgoing: Map<string, Reference[]> }
 
+function tokenText(t: Token) {
+  if (t.type === 'text' || t.type === 'code_inline' || t.type === 'image') return t.content
+  return t.type.endsWith('break') ? ' ' : ''
+}
+
 function text(tokens: Token[]) {
-  return tokens.map(t => {
-    if (t.type === 'text' || t.type === 'code_inline' || t.type === 'image') return t.content
-    return t.type.endsWith('break') ? ' ' : ''
-  }).join('').trim()
+  return tokens.map(tokenText).join('').trim()
+}
+
+function excerpt(paragraph: string, offset: number, length: number) {
+  const limit = 180
+  const padding = Math.max(0, Math.floor((limit - length) / 2))
+  let start = Math.max(0, Math.min(offset - padding, paragraph.length - limit))
+  let end = start + limit
+  // Avoid cutting through UTF-16 surrogate pairs.
+  if (/[\uDC00-\uDFFF]/.test(paragraph.charAt(start))) start++
+  if (/[\uD800-\uDBFF]/.test(paragraph.charAt(end - 1))) end--
+  return paragraph.slice(start, end).trim()
 }
 
 function decode(value: string) {
@@ -87,7 +101,7 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
     // Only collect its headings, never follow another link during this lookup.
     if (!headings.has(file)) {
       const full = path.join(srcDir, file)
-      md.render(fs.readFileSync(full, 'utf8'), { relativePath: file, path: full, headingsOnly: true })
+      md.render(readMarkdown(srcDir, full), { relativePath: file, path: full, headingsOnly: true })
     }
     return headings.get(file)?.get(fragment) ?? fragment
   }
@@ -104,7 +118,7 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
     for (const file of [...files].sort()) {
       if (excluded.has(file) || drafts.has(file)) continue
       const full = path.join(srcDir, file)
-      md.render(fs.readFileSync(full, 'utf8'), {
+      md.render(readMarkdown(srcDir, full), {
         path: full, relativePath: file, knowledgeSources: sources,
       })
     }
@@ -137,11 +151,13 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
       for (const block of state.tokens) {
         if (!block.children?.some(t => t.type === 'link_open')) continue
         const children = block.children
-        const context = text(children)
+        const paragraph = children.map(tokenText).join('')
+        let offset = 0
         const blockRefs: Reference[] = []
         let containsDraft = false
         let drop = false
         block.children = children.filter((token, i) => {
+          offset += tokenText(token).length
           if (token.type === 'link_close') return !drop
           if (token.type !== 'link_open') return true
           drop = false
@@ -168,7 +184,8 @@ export function createKnowledge(srcDir: string, drafts: Set<string>) {
           while (end < children.length && children[end].type !== 'link_close') end++
           const label = text(children.slice(i + 1, end))
           const refs = outgoing.get(file) ?? []
-          const ref: Reference = { syntax: wiki ? 'wiki' : 'markdown', label, fragment, context: context.slice(0, 180) }
+          const context = excerpt(paragraph, offset, label.length)
+          const ref: Reference = { syntax: wiki ? 'wiki' : 'markdown', label, fragment, context }
           refs.push(ref)
           blockRefs.push(ref)
           outgoing.set(file, refs)

@@ -234,3 +234,48 @@ test('overlapping topics hide all previous and next links, retaining backlinks a
   assert.deepEqual(links.backlinks.map(n => n.title), ['C'])
   assert.deepEqual(links.related.map(n => n.title), ['F', 'D', 'E'])
 })
+
+test('included lists and prose contribute to topics, backlinks and recommendations', async t => {
+  const { topics, relations, render, snapshot } = await site(t, {
+    'series/index.md': '# 教程\n\n<!--@include: ./list.txt-->',
+    'series/list.txt': '[[入门]]\n\n<!--@include: @/parts/order.txt#steps{2,3}-->',
+    'parts/order.txt': '[[忽略]]\n<!-- #region steps -->\n[[忽略]]\n[进阶](../进阶.md)\n[[隐藏]]\n[[忽略]]\n<!-- #endregion steps -->',
+    '来源.md': '<!--@include: ./parts/body.txt-->',
+    'parts/body.txt': '参考 [[进阶|教程]]。\n\n<!--@include: ./more.txt-->',
+    'parts/more.txt': '[入门](./入门.md)',
+    '入门.md': '', '进阶.md': '', '隐藏.md': '', '忽略.md': '',
+  }, ['隐藏.md'])
+  const nav = topics().navigation
+  assert.deepEqual(nav.get('series/index.md').overview.notes.map(n => n.title), ['入门', '进阶'])
+  const data = relations()
+  assert.equal(data.get('进阶.md').backlinks[0].context, '参考 教程。')
+  assert.deepEqual(data.get('来源.md').related.map(n => n.title), ['进阶', '入门'])
+  assert.equal(data.has('隐藏.md'), false)
+  render('来源.md', '参考 [[进阶|教程]]。\n\n[入门](./入门.md)')
+  assert.deepEqual(Object.keys(snapshot()['来源.md'].outgoing), ['进阶.md', '入门.md'])
+})
+
+test('included Markdown strips frontmatter and resolves headings on forward references', async t => {
+  const { topics, render } = await site(t, {
+    'a.md': '[[b#1. 示例]]',
+    'b.md': '<!--@include: ./part.md-->',
+    'part.md': '---\ntitle: "[[无关]]"\n---\n## 1. 示例\n\n[[正文]]',
+    's/index.md': '<!--@include: @/part.md-->\n\n<!--@include: missing.txt-->',
+    '正文.md': '', '无关.md': '',
+  })
+  assert.match(render('a.md'), /href="\/b#_1-示例"/)
+  assert.deepEqual(topics().navigation.get('s/index.md').overview.notes.map(n => n.title), ['正文'])
+})
+
+test('each backlink excerpt centers its own occurrence in long paragraphs', async t => {
+  const source = '开头 [[A|示例]]' + '甲'.repeat(220) + '请参阅 [**示例**](./B.md) 的说明' +
+    '乙'.repeat(220) + '末尾 [[A|示例]]'
+  const { render, snapshot, relations } = await site(t, { '来源.md': source, 'A.md': '', 'B.md': '' })
+  render('来源.md')
+  const { 'A.md': A, 'B.md': B } = snapshot()['来源.md'].outgoing
+  assert.ok(A[0].context.startsWith('开头 示例'))
+  assert.ok(A[1].context.endsWith('末尾 示例'))
+  assert.ok(B[0].context.includes('请参阅 示例 的说明'))
+  for (const ref of [...A, ...B]) assert.ok(ref.context.length <= 180)
+  assert.equal(relations().get('B.md').backlinks[0].context, B[0].context)
+})
