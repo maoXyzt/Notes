@@ -5,19 +5,25 @@
     "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
-    "markdown-it": "^14.1.0",
+    "markdown-it": "^14.5.0",
     "markdown-it-mathjax3": "^4.3.2"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.1",
     "gray-matter": "^4.0.3",
     "typescript": "~5.8.3",
-    "vitepress": "^1.6.3",
+    "vitepress": "^1.6.4",
     "vitepress-plugin-comment-with-giscus": "^1.1.15",
-    "vue": "^3.5.13"
+    "vue": "^3.5.48"
   },
   "optionalDependencies": {
     "@types/node": "^22.15.16"
+  },
+  "pnpm": {
+    "overrides": {
+      "markdown-it-mathjax3>juice": "^12.4.0",
+      "vitepress>vite": "^6.4.6"
+    }
   },
   "packageManager": "pnpm@9.15.9+sha512.68046141893c66fad01c079231128e9afb89ef87e2691d69e4d40eee228988295fd4682181bae55b58418c3a253bde65a505ec7c5f9403ece5cc3cd37dcf2531"
 }
