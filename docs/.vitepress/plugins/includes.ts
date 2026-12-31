@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import matter from 'gray-matter'
 
 // VitePress 1.6 expands includes before md.render, but its processIncludes
 // helper is private. Keep the pre-render scan in sync with that ordering.
@@ -42,7 +43,13 @@ export function readMarkdown(srcDir: string, file: string): string {
         if (range) lines = lines.slice(from ? Number(from) - 1 : 0, to ? Number(to) : undefined)
         content = lines.join('\n')
       } else if (target.endsWith('.md')) {
-        content = content.replace(/^\uFEFF?---[ \t]*\r?\n(?:[\s\S]*?\n)?---[ \t]*(?:\r?\n|$)/, '')
+        try {
+          // Only the body is needed. Never evaluate JavaScript frontmatter.
+          content = matter(content, { engines: { javascript: () => ({}) } }).content
+        } catch {
+          // VitePress leaves the include untouched when its metadata cannot be parsed.
+          return directive
+        }
       }
       return expand(content, target, [...stack, key])
     })

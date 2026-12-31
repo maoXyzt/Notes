@@ -279,3 +279,18 @@ test('each backlink excerpt centers its own occurrence in long paragraphs', asyn
   for (const ref of [...A, ...B]) assert.ok(ref.context.length <= 180)
   assert.equal(relations().get('B.md').backlinks[0].context, B[0].context)
 })
+
+test('empty frontmatter in included Markdown preserves links on both sides of a thematic break', async t => {
+  const { topics, relations } = await site(t, {
+    'part.md': '---\n---\n[[B]]\n\n---\n[[C]]',
+    'series/index.md': '# 教程\n\n<!--@include: ../part.md-->',
+    'source.md': '# 来源\n\n<!--@include: ./part.md-->',
+    'B.md': '', 'C.md': '',
+  })
+  const notes = topics().navigation.get('series/index.md').overview.notes
+  assert.deepEqual(notes.map(note => note.title), ['B', 'C'])
+  const links = relations()
+  for (const target of ['B.md', 'C.md']) {
+    assert.deepEqual(links.get(target).backlinks.map(note => note.href), ['/part', '/source'])
+  }
+})
